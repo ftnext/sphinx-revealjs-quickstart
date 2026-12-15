@@ -26,6 +26,21 @@ def main():
     project_dir = Path(args.path)
     source_dir = project_dir / "source" if separate_source_dir else project_dir
 
+    existing_files = [
+        path
+        for path in (source_dir / "conf.py", project_dir / "Makefile")
+        if path.exists()
+    ]
+    if existing_files:
+        print(bold("Error: existing project files found:"))
+        for path in existing_files:
+            print(f"  {path}")
+        print(
+            "sphinx-revealjs-quickstart will not overwrite existing files. "
+            "Please specify a new root path."
+        )
+        return 1
+
     generate(
         {
             "quiet": True,

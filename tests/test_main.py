@@ -128,3 +128,24 @@ def test_main_generates_all_files_under_project_dir(tmp_path, monkeypatch):
     assert (project_dir / "source" / "_static" / "css" / "common.css.jinja").exists()
     assert (project_dir / "source" / "index.rst").exists()
     assert (project_dir / "Makefile").exists()
+
+
+def test_main_does_not_modify_existing_project(tmp_path, monkeypatch):
+    monkeypatch.setattr(sphinx_quickstart.time, "strftime", lambda _fmt: "2099")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["sphinx-revealjs-quickstart", "-p", "Demo", "-a", "Alice"],
+    )
+    main()
+    conf_path = tmp_path / "source" / "conf.py"
+    makefile_path = tmp_path / "Makefile"
+    makefile_path.write_text("# customized Makefile\n")
+    conf_text = conf_path.read_text()
+
+    exit_code = main()
+
+    assert exit_code == 1
+    assert conf_path.read_text() == conf_text
+    assert makefile_path.read_text() == "# customized Makefile\n"
