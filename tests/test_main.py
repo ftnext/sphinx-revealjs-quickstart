@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 
+import pytest
 import sphinx.cmd.quickstart as sphinx_quickstart
 
 from sphinx_revealjs_quickstart.__main__ import main
@@ -86,6 +87,39 @@ def test_main_with_github_pages(tmp_path, monkeypatch):
     assert '"twitter_site"' in conf_text
     assert '"site_base_url"' in conf_text
     assert '"highlight_color"' in conf_text
+
+
+@pytest.mark.parametrize(
+    ("dot_args", "build_dir"),
+    [([], "_build"), (["--dot", "generated-"], "generated-build")],
+)
+def test_main_with_no_sep(tmp_path, monkeypatch, dot_args, build_dir):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "sphinx-revealjs-quickstart",
+            "-p",
+            "Demo",
+            "-a",
+            "Alice",
+            "--no-sep",
+            "--github-pages",
+            *dot_args,
+        ],
+    )
+
+    main()
+
+    assert (tmp_path / "conf.py").is_file()
+    assert (tmp_path / build_dir).is_dir()
+    makefile = (tmp_path / "Makefile").read_text()
+    assert f"sphinx-build -M revealjs . {build_dir}\n" in makefile
+    assert f"sphinx-build -M clean . {build_dir}\n" in makefile
+    workflow = (tmp_path / ".github" / "workflows" / "publish-pages.yml").read_text()
+    assert f"rm -r {build_dir}/revealjs/_sources\n" in workflow
+    assert f"build_dir: {build_dir}/revealjs\n" in workflow
 
 
 def test_main_with_language_arg(tmp_path, monkeypatch):

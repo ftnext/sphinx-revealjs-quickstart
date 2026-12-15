@@ -9,7 +9,7 @@ slide:
 		--with sphinxcontrib-mermaid \
 		--with sphinx-revealjs-copycode \
 		--with sphinx-revealjs-ext-codeblock \
-		sphinx-build -M revealjs source build
+		sphinx-build -M revealjs {{ source_dir }} {{ build_dir }}
 
 clean:
-	@uvx --from sphinx sphinx-build -M clean source build
+	@uvx --from sphinx sphinx-build -M clean {{ source_dir }} {{ build_dir }}

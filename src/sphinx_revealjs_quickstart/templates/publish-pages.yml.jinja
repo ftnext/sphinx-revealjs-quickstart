@@ -16,11 +16,11 @@ jobs:
       - name: Build slide
         run: |
           make slide
-          rm -r build/revealjs/_sources
+          rm -r {{ build_dir }}/revealjs/_sources
       - name: Publish on GitHub Pages
         uses: ftnext/action-push-ghpages@v1.0.0
         with:
-          build_dir: build/revealjs
+          build_dir: {{ build_dir }}/revealjs
 {%- raw %}
           github_token: ${{ secrets.GITHUB_TOKEN }}
 {%- endraw %}

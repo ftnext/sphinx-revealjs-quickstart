@@ -24,7 +24,9 @@ def main():
     args = parser.parse_args()
     separate_source_dir = args.sep if args.sep is not None else True
     project_dir = Path(args.path)
-    source_dir = project_dir / "source" if separate_source_dir else project_dir
+    source_dir_name = "source" if separate_source_dir else "."
+    build_dir_name = "build" if separate_source_dir else f"{args.dot}build"
+    source_dir = project_dir / source_dir_name
 
     generate(
         {
@@ -58,6 +60,8 @@ def main():
 
     context: dict[str, object] = {
         "github_pages": args.github_pages,
+        "source_dir": source_dir_name,
+        "build_dir": build_dir_name,
     }
 
     common_css_file = source_dir / "_static" / "css" / "common.css.jinja"
