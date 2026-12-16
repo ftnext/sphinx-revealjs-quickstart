@@ -4,6 +4,7 @@ from pathlib import Path
 
 from sphinx.cmd.quickstart import generate
 from sphinx.cmd.quickstart import get_parser as sphinx_get_parser
+from sphinx.cmd.quickstart import valid_dir
 from sphinx.util.console import bold
 from sphinx.util.template import SphinxRenderer
 
@@ -26,17 +27,23 @@ def main():
     project_dir = Path(args.path)
     source_dir = project_dir / "source" if separate_source_dir else project_dir
 
-    existing_files = [
-        path
-        for path in (source_dir / "conf.py", project_dir / "Makefile")
-        if path.exists()
-    ]
-    if existing_files:
-        print(bold("Error: existing project files found:"))
-        for path in existing_files:
-            print(f"  {path}")
+    if not valid_dir(
+        {
+            "path": args.path,
+            "sep": separate_source_dir,
+            "dot": args.dot,
+            "master": args.master,
+            "suffix": args.suffix,
+        }
+    ):
+        print()
         print(
-            "sphinx-revealjs-quickstart will not overwrite existing files. "
+            bold(
+                "Error: specified path is not a directory, or sphinx files already exist."
+            )
+        )
+        print(
+            "sphinx-revealjs-quickstart only generates into an empty directory. "
             "Please specify a new root path."
         )
         return 1
