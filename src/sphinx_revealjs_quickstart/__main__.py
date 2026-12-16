@@ -4,6 +4,7 @@ from pathlib import Path
 
 from sphinx.cmd.quickstart import generate
 from sphinx.cmd.quickstart import get_parser as sphinx_get_parser
+from sphinx.cmd.quickstart import valid_dir
 from sphinx.util.console import bold
 from sphinx.util.template import SphinxRenderer
 
@@ -25,6 +26,28 @@ def main():
     separate_source_dir = args.sep if args.sep is not None else True
     project_dir = Path(args.path)
     source_dir = project_dir / "source" if separate_source_dir else project_dir
+
+    files_to_write = (source_dir / "conf.py", project_dir / "Makefile")
+    if any(path.exists() for path in files_to_write) or not valid_dir(
+        {
+            "path": args.path,
+            "sep": separate_source_dir,
+            "dot": args.dot,
+            "master": args.master,
+            "suffix": args.suffix,
+        }
+    ):
+        print()
+        print(
+            bold(
+                "Error: specified path is not a directory, or sphinx files already exist."
+            )
+        )
+        print(
+            "sphinx-revealjs-quickstart only generates into an empty directory. "
+            "Please specify a new root path."
+        )
+        return 1
 
     generate(
         {
