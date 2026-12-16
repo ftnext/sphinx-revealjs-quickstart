@@ -149,3 +149,22 @@ def test_main_does_not_modify_existing_project(tmp_path, monkeypatch):
     assert exit_code == 1
     assert conf_path.read_text() == conf_text
     assert makefile_path.read_text() == "# customized Makefile\n"
+
+
+def test_main_does_not_modify_existing_conf_in_project_dir(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    project_dir = tmp_path / "demo"
+    conf_path = project_dir / "source" / "conf.py"
+    conf_path.parent.mkdir(parents=True)
+    conf_path.write_text("project = 'Existing'\n")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["sphinx-revealjs-quickstart", "-p", "Demo", "-a", "Alice", str(project_dir)],
+    )
+
+    exit_code = main()
+
+    assert exit_code == 1
+    assert conf_path.read_text() == "project = 'Existing'\n"
+    assert not (project_dir / "Makefile").exists()

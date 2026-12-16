@@ -27,7 +27,8 @@ def main():
     project_dir = Path(args.path)
     source_dir = project_dir / "source" if separate_source_dir else project_dir
 
-    if not valid_dir(
+    files_to_write = (source_dir / "conf.py", project_dir / "Makefile")
+    if any(path.exists() for path in files_to_write) or not valid_dir(
         {
             "path": args.path,
             "sep": separate_source_dir,
