@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,14 +7,14 @@ name = "sphinx-revealjs-quickstart"
 description = "Quickstart CLI to scaffold Sphinx + sphinx-revealjs presentation projects"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT License" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "nikkie", email = "takuyafjp+develop@gmail.com" }]
 keywords = ["sphinx", "sphinx-revealjs", "revealjs", "presentation", "quickstart"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Framework :: Sphinx",
-    "License :: OSI Approved :: MIT License",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
